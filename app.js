@@ -2,19 +2,11 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const rupees = amount => amount == null ? 'MRP' : '₹' + amount.toLocaleString('en-IN');
-const byId = new Map(dishes.map(item => [item.id, item]));
-const picker = $('#picker');
-const basket = $('#cart');
-const storageKey = 'wok-and-wings.cart.v1';
 const nav = $('#navigation');
 const searchBox = $('#search');
 const vegCheck = $('#veg');
 const categoryBar = $('#categories');
-const quantities = new Map();
-let category = 'momos';
-let note = '';
-let toastTimeout;
+let category = 'all';
 
 function setNav(open) {
   nav.classList.toggle('open', open);
@@ -25,11 +17,11 @@ function setNav(open) {
 }
 function route() {
   const hash = location.hash.slice(1);
-  const page = ['home','menu','about','visit','faq'].includes(hash) ? hash : 'home';
+  const page = ['home','menu','about','visit','faq','feedback'].includes(hash) ? hash : 'home';
   const active = page === 'faq' ? 'visit' : page;
   document.body.dataset.page = active;
   document.body.classList.toggle('subpage', active !== 'home');
-  const titles = {home:'Street Food in Ghevra Mor, Delhi', menu:'Food Menu', about:'About Us', visit:'Find Us & FAQs'};
+  const titles = {home:'Street Food in Ghevra Mor, Delhi', menu:'Food Menu', about:'About Us', visit:'Find Us & FAQs', feedback:'Feedback'};
   document.title = `Wok & Wings | ${titles[active]}`;
   for (const section of $$('main > section')) {
     section.hidden = active !== 'home' && section.id !== active && !(active === 'about' && section.id === 'visit');
@@ -39,8 +31,6 @@ function route() {
     else link.removeAttribute('aria-current');
   }
   setNav(false);
-  if (basket.open) basket.close();
-  if (picker.open) picker.close();
   if (hash === 'main') $('#main').focus();
   if (page === 'faq') $('#faq').scrollIntoView();
   else window.scrollTo(0,0);
@@ -71,256 +61,91 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.addEventListener('scroll', () => $('#header').classList.toggle('scrolled', window.scrollY > 6), {passive:true});
 $('#year').textContent = new Date().getFullYear();
 
-function notify(message) {
-  const toast = $('#toast');
-  clearTimeout(toastTimeout);
-  toast.textContent = message;
-  toast.classList.add('visible');
-  toastTimeout = setTimeout(() => toast.classList.remove('visible'), 2400);
+// Menu search looks across all categories. Picking a category starts a fresh search.
+function words(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/momos/g,'momo')
+    .replace(/chili/g,'chilli').replace(/singapore/g,'singapoori');
 }
-function dietLabel(item) {
-  return `<span role="img" class="diet ${item.veg ? '' : 'nonveg'}" aria-label="${item.veg ? 'Vegetarian' : 'Non-vegetarian'}"></span>`;
-}
-function dishRow(item) {
-  const prices = item.options.map(([label, value]) =>
-    value === null ? '<span>At MRP</span>' : `<span>${label} <b>${rupees(value)}</b></span>`).join('');
+function entry(dish) {
+  const diet = dish.veg ? 'Vegetarian' : 'Non-vegetarian';
+  const prices = dish.portions.map(([size, price]) => `
+    <div class="portion">
+      ${price === null ? '' : `<span>${size}</span>`}
+      <b>${price === null ? 'MRP' : '₹'+price}</b>
+    </div>`).join('');
   return `<article class="dish">
-    <div><div class="dish-name">${dietLabel(item)}${item.name}</div><div class="price">${prices}</div></div>
-    <button class="add" data-product="${item.id}" aria-label="Add ${item.name}">Add ${icon('plus')}</button>
+    <div class="dish-header">
+      <span class="diet ${dish.veg ? '' : 'nonveg'}" role="img" aria-label="${diet}"></span>
+      <h4>${dish.name}</h4><span class="leader"></span>
+      <div class="prices">${prices}</div>
+    </div>
+    <p>${dish.description}</p>
   </article>`;
 }
-function clean(text) {
-  return text.trim().toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/momos/g,'momo').replace(/chili/g,'chilli').replace(/singapore/g,'singapoori').trim();
-}
-function renderMenu() {
-  const query = clean(searchBox.value);
-  const all = category === 'all' || !!query;
-  const matches = dishes.filter(item => (all || category === item.category) &&
-    (!vegCheck.checked || item.veg) && query.split(' ').every(word => clean(item.name + ' ' + item.categoryName).includes(word)));
-  for (const button of $$('button',categoryBar)) {
-    button.setAttribute('aria-pressed',String(!all && button.dataset.category === category));
-    if (button.dataset.category === 'tandoori') {
-      $('img',button).src = vegCheck.checked ? 'assets/paneer.webp' : 'assets/tandoori.webp';
-    }
-  }
-  let html = '';
-  if (all || vegCheck.checked) {
-    html = `<div class="result-head"><span role="status">${matches.length} ${matches.length === 1 ? 'dish' : 'dishes'}${query ? ' found' : ''}</span><button type="button" class="text-link" data-reset>Reset menu</button></div>`;
-  }
-  if (!matches.length) {
-    html += `<div class="empty">${icon('search')}<h3>No dishes found</h3><p>Try another search${vegCheck.checked ? ' or switch off Veg Only' : ''}.</p></div>`;
-  }
-  for (const [id,label] of categories) {
-    const group = matches.filter(item => item.category === id);
-    if (!group.length) continue;
-    html += `<section class="result-group"><h3>${label}</h3><div class="results-grid">${group.map(dishRow).join('')}</div></section>`;
-  }
-  $('#results').innerHTML = html;
-  $('#all-dishes').hidden = category === 'all' && !query && !vegCheck.checked;
-}
-function chooseCategory(id) {
-  category = id;
-  searchBox.value = '';
-  renderMenu();
-}
-categoryBar.innerHTML = categories.map(([key,name]) =>
-  `<button type="button" class="category" data-category="${key}" aria-pressed="false"><img src="assets/${key}.webp" width="150" height="150" alt="">${name}</button>`
+
+categoryBar.innerHTML = [['all','All dishes'],...categories].map(([id,label]) =>
+  `<button class="category" type="button" data-category="${id}">${label}</button>`
 ).join('');
-categoryBar.onclick = event => {
-  const button = event.target.closest('[data-category]');
+
+function renderMenu() {
+  const query = words(searchBox.value);
+  const selected = query ? 'all' : category;
+  const matches = dishes.filter(dish => (selected === 'all' || dish.category === selected) &&
+    (!vegCheck.checked || dish.veg) &&
+    query.split(' ').every(word => words(dish.name+' '+dish.categoryName).includes(word)));
+  for (const button of $$('button',categoryBar)) {
+    button.setAttribute('aria-pressed',String(button.dataset.category === selected));
+  }
+  $('#match-count').innerHTML = query || vegCheck.checked ?
+    `<span>${matches.length} ${matches.length === 1 ? 'dish' : 'dishes'} found</span><button class="reset" type="button">Clear filters</button>` : '';
+  $('#results').innerHTML = matches.length ? categories.map(([id,label]) => {
+    const group = matches.filter(item=>item.category===id);
+    if (!group.length) return '';
+    return `<section class="course" aria-labelledby="course-${id}">
+      <h3 id="course-${id}"><span>${id === 'tandoori' ? 'Tandoori Dishes' : label}</span></h3>
+      <div class="dishes">${group.map(entry).join('')}</div>
+    </section>`;
+  }).join('') : '<p class="no-dishes">Try another dish name or clear the filters to see the full menu.</p>';
+}
+categoryBar.addEventListener('click',event => {
+  const button=event.target.closest('button');
   if (!button) return;
-  chooseCategory(button.dataset.category);
-  if (categoryBar.scrollWidth > categoryBar.clientWidth) {
-    categoryBar.scrollTo({left:button.offsetLeft - categoryBar.offsetLeft - (categoryBar.clientWidth - button.clientWidth) / 2, behavior:'instant'});
-  }
-};
-searchBox.oninput = renderMenu;
-vegCheck.onchange = renderMenu;
-$('#all-dishes').onclick = () => {
-  vegCheck.checked = false;
-  chooseCategory('all');
-  if (location.hash !== '#menu') location.hash = 'menu';
-  else window.scrollTo(0,0);
-};
-$('#results').onclick = event => {
-  if (event.target.closest('[data-reset]')) {
-    vegCheck.checked = false;
-    chooseCategory('momos');
-    categoryBar.scrollLeft = 0;
-    searchBox.focus({preventScroll:true});
-  }
+  category=button.dataset.category;
+  searchBox.value='';
+  renderMenu();
+});
+searchBox.oninput=renderMenu;
+vegCheck.onchange=renderMenu;
+$('#match-count').onclick=event=>{
+  if(!event.target.closest('.reset')) return;
+  category='all';
+  searchBox.value='';
+  vegCheck.checked=false;
+  renderMenu();
+  searchBox.focus({preventScroll:true});
 };
 
-// Store only dish identifiers and counts. Prices always come from the current menu.
-const keyFor = (item, index) => item.id + ':' + index;
-function readLine(key, count) {
-  const [id, index] = key.split(':');
-  const item = byId.get(id);
-  if (!item || !/^[01]$/.test(index) || !item.options[index] || !Number.isInteger(count) || count < 1 || count > 99) return null;
-  const [label,price] = item.options[index];
-  return {item, key, label, count, price, amount:price === null ? null : price * count};
+const feedback = $('#review');
+const stars = $$('.stars label',feedback);
+const getRating = () => Number(feedback.elements.rating.value);
+function drawStars(value) {
+  stars.forEach((star,i)=>star.classList.toggle('lit',i<value));
 }
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-  if (Array.isArray(saved)) for (const pair of saved) {
-    if (!Array.isArray(pair) || typeof pair[0] !== 'string') continue;
-    const line = readLine(...pair);
-    if (line) quantities.set(keyFor(line.item, Number(line.key.split(':')[1])),line.count);
-  }
-} catch { /* Browsers without storage can still order in this tab. */ }
-function summary() {
-  const lines = Array.from(quantities, ([key,count]) => readLine(key,count)).filter(Boolean);
-  const count = lines.reduce((n,line) => n + line.count,0);
-  const mrp = lines.some(line => line.price === null);
-  const amount = lines.reduce((n,line) => n + (line.amount ?? 0),0);
-  const total = amount ? rupees(amount) + (mrp ? ' + MRP' : '') : (mrp ? 'MRP' : '₹0');
-  return {lines, count, total, mrp};
-}
-function updateCart() {
-  const {count,total} = summary();
-  if (!count) note = '';
-  try { localStorage.setItem(storageKey, JSON.stringify([...quantities])); } catch {}
-  $('#count').textContent = count;
-  $('.cart-toggle').setAttribute('aria-label',`View cart, ${count} ${count === 1 ? 'item' : 'items'}`);
-  const mini = $('.mini-cart');
-  mini.hidden = !count;
-  document.body.classList.toggle('has-cart', !!count);
-  mini.innerHTML = `${icon('bag')} View Cart (${count}) <b>${total}</b>`;
-}
-function stepper(count, name, max = 99) {
-  return `<div class="steps"><button type="button" data-step="-1" aria-label="Decrease ${name}" ${count <= 1 ? 'disabled' : ''}>${icon('minus')}</button><b>${count}</b><button type="button" data-step="1" aria-label="Increase ${name}" ${count >= max ? 'disabled' : ''}>${icon('plus')}</button></div>`;
-}
-const closeButton = `<button type="button" class="close" aria-label="Close" data-close>${icon('close')}</button>`;
-function pick(item) {
-  let count = 1;
-  picker.innerHTML = `<form><div class="panel-head"><h2 id="picker-title">Add to cart</h2>${closeButton}</div>
-     <div class="dish-name">${dietLabel(item)}${item.name}</div>
-     <fieldset><legend>${item.options.length === 1 ? 'Serving' : 'Choose your portion'}</legend>
-       ${item.options.map(([label,price],i) => `<label class="option"><input type="radio" name="portion" value="${i}" ${i === 0 ? 'checked' : ''}>${price === null ? 'Cold drink' : label} <b>${rupees(price)}</b></label>`).join('')}
-     </fieldset>
-     ${item.options[0][1] === null ? '<p class="mrp">The price depends on the drink. Include your preference in the cart notes.</p>' : ''}
-     <div class="picker-actions">${stepper(count,'quantity')}<button class="btn primary" type="submit"></button></div>
-     <div role="status" class="limit"></div>
-  </form>`;
-  const select = () => Number($('input:checked',picker).value);
-  function refresh() {
-    const option = select();
-    const value = item.options[option][1];
-    const remaining = 99 - (quantities.get(keyFor(item,option)) || 0);
-    count = Math.max(1,Math.min(remaining,count));
-    $('.steps b',picker).textContent = count;
-    $('[data-step="-1"]',picker).disabled = count <= 1;
-    $('[data-step="1"]',picker).disabled = count >= remaining;
-    const submit = $('button[type=submit]',picker);
-    submit.disabled = !remaining;
-    submit.textContent = 'Add · ' + rupees(value === null ? null : count * value);
-    $('.limit',picker).textContent = remaining ? '' : 'Your cart already has 99 of this portion.';
-  }
-  $('form', picker).onchange = refresh;
-  $('.steps',picker).onclick = event => {
-    const step = event.target.closest('[data-step]');
-    if (!step) return;
-    count += Number(step.dataset.step);
-    refresh();
-  };
-  $('form',picker).onsubmit = event => {
-    event.preventDefault();
-    const key = keyFor(item,select());
-    quantities.set(key, Math.min(99, (quantities.get(key) || 0) + count));
-    updateCart();
-    picker.close();
-    notify(`${count} × ${item.name} added`);
-  };
-  refresh();
-  picker.showModal();
-}
-function requestText() {
-  const {lines,total,mrp} = summary();
-  return [
-    'Hi Wok & Wings! Could I order these for pickup?',
-    ...lines.map(l => `${l.count} × ${l.item.name}${l.price == null ? '' : ' (' + l.label + ')'} — ${rupees(l.amount)}`),
-    (mrp ? 'Subtotal: ' : 'Total: ') + total,
-    note.trim() && 'Note: ' + note.trim(),
-    'Please confirm availability, final price and pickup time. Thank you!'
-  ].filter(Boolean).join('\n');
-}
-function setLink() {
-  const phone = '91' + cartDetails.phone.replace(/\D/g,'');
-  $('#send-order').href = `https://wa.me/${phone}?text=${encodeURIComponent(requestText())}`;
-}
-function renderCart() {
-  const {lines, total, mrp} = summary();
-  const previousScroll = $('.cart-content',basket)?.scrollTop || 0;
-  const head = `<div class="panel-head"><h2 id="cart-title">Your cart</h2>${closeButton}</div>`;
-  if (!lines.length) {
-    basket.innerHTML = head + `<div class="empty">${icon('bag')}<h3>Your cart is empty</h3><p>Choose a dish and portion to start a pickup order.</p><button class="btn primary" data-browse>Explore Menu</button></div>`;
-    return;
-  }
-  basket.innerHTML = head + `<div class="cart-content">${lines.map(l => `<article class="line-item" data-key="${l.key}">
-    <div class="line-caption"><div><div class="dish-name">${dietLabel(l.item)}${l.item.name}</div>
-    <div class="price">${l.label} ${l.price == null ? '' : '· ' + rupees(l.price) + ' each'}</div></div>
-    <strong>${rupees(l.amount)}</strong></div><div class="edit-qty">${stepper(l.count,l.item.name+' '+l.label)}<button type="button" class="remove" data-remove>Remove</button></div>
-  </article>`).join('')}
-  <button class="text-link" data-browse>Add more dishes</button>
-  <label for="note" class="notes">Pickup notes (optional)</label><textarea id="note" placeholder="E.g. Less spicy, please" maxlength="300"></textarea></div>
-  <div class="checkout"><div class="cart-sub"><span>${mrp ? 'Subtotal' : 'Total'}</span><span>${total}</span></div>
-    <p>${mrp ? 'Cold drinks are charged at MRP. ' : ''}Send your request on WhatsApp and wait for the cart to confirm your pickup time.</p>
-    <a id="send-order" target="_blank" rel="noopener" class="btn">${icon('whatsapp')}Order on WhatsApp</a>
-    <div class="secondary"><button type="button" data-copy>${icon('copy')} Copy order</button><a href="tel:+919654779392">${icon('phone')}Call cart</a></div>
-  </div>`;
-  $('#note').value = note;
-  $('#note').oninput = event => { note = event.target.value; setLink(); };
-  setLink();
-  $('.cart-content',basket).scrollTop = previousScroll;
-}
-basket.onclick = async event => {
-  const action = event.target.closest('button');
-  if (!action) return;
-  if (action.hasAttribute('data-browse')) {
-    basket.close();
-    if (location.hash !== '#menu') location.hash = 'menu';
-    else $('#menu').scrollIntoView();
-  }
-  if (action.hasAttribute('data-copy')) {
-    try {
-      await navigator.clipboard.writeText(requestText());
-      action.innerHTML = icon('check') + ' Copied';
-      setTimeout(() => {action.innerHTML = icon('copy') + ' Copy order';},2200);
-    } catch {
-      const field = document.createElement('textarea');
-      field.readOnly = true;
-      field.value = requestText();
-      field.setAttribute('aria-label','Order to copy');
-      action.parentElement.replaceWith(field);
-      field.select();
-    }
-  }
-  const row = action.closest('[data-key]');
-  if (!row) return;
-  const key = row.dataset.key;
-  if (action.hasAttribute('data-remove')) quantities.delete(key);
-  else if (action.dataset.step) quantities.set(key,Math.max(1,Math.min(99,quantities.get(key)+Number(action.dataset.step))));
-  updateCart();
-  renderCart();
-  if (action.dataset.step) $(`[data-key="${key}"] [data-step="${action.dataset.step}"]`,basket)?.focus({preventScroll:true});
-};
-document.addEventListener('click', event => {
-  const action = event.target.closest('button');
-  if (!action) return;
-  if (action.hasAttribute('data-cart')) {
-    renderCart();
-    basket.showModal();
-  }
-  if (action.dataset.product && byId.has(action.dataset.product)) pick(byId.get(action.dataset.product));
-  if (action.hasAttribute('data-close')) action.closest('dialog').close();
+stars.forEach((label,i)=>{
+  label.addEventListener('pointerenter',()=>drawStars(i+1));
 });
-for (const modal of [basket,picker]) {
-  modal.addEventListener('click', event => {
-    if (event.target !== modal) return;
-    const rect = modal.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) modal.close();
-  });
+$('.stars',feedback).addEventListener('pointerleave',()=>drawStars(getRating()));
+function showRating() {
+  const rating=getRating();
+  drawStars(rating);
+  $('#rating-value').textContent = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'][rating];
 }
+feedback.addEventListener('change',showRating);
+feedback.addEventListener('submit',()=>{
+  const comments=$('#comments').value.trim();
+  $('#message').value=['Wok & Wings feedback', 'Rating: '+getRating()+'/5', comments].filter(Boolean).join('\n');
+});
+feedback.addEventListener('formdata',event=>event.formData.delete('rating'));
+showRating();
 renderMenu();
-updateCart();
 route();

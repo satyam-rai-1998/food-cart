@@ -1,29 +1,21 @@
 # Wok & Wings
 
-A mobile-friendly menu and pickup planner for the Wok & Wings food cart at Ghevra Mor, Delhi. The site is static HTML, CSS and JavaScript, with images and fonts stored locally.
+[Open the website](https://satyam-rai-1998.github.io/food-cart/) · [Menu](https://satyam-rai-1998.github.io/food-cart/#menu) · [Feedback](https://satyam-rai-1998.github.io/food-cart/#feedback)
 
-## Running the site
+A restaurant-style menu for a Delhi street food cart. Visitors can search all 40 dishes, browse seven categories, filter vegetarian dishes, see portion prices and get directions to the cart. The site uses plain HTML, CSS and JavaScript with local fonts and images.
 
-Open `index.html` directly or serve this folder with `python -m http.server 8080 --bind 127.0.0.1` and go to http://127.0.0.1:8080/. No build or API key is required.
+## Orders and feedback
 
-For hosting, use this folder as the static root. Hash routes for `#home`, `#menu`, `#about`, `#visit` and `#faq` work without server redirects.
+Orders are handled by phone or WhatsApp at +91 96547 79392. The business confirms pickup details directly. The feedback form opens WhatsApp with the selected star rating and an optional comment. Visitors send their message in WhatsApp. No feedback or order information is stored by the website.
 
-## Updating the menu
+## Updating the website
 
-- Edit the categories and dishes in `menu.js`. The two prices in a row are the half and full prices in rupees. For a single serving, put the serving label in the third column. A null price means the price is determined at pickup.
-- The non-vegetarian dishes currently have names beginning with Chicken. Update the dietary flag in `menu.js` when adding other non-vegetarian items.
-- The homepage features Veg Steam Momos. Update its price badge and dish link in `index.html` if you change that item.
-- Keep the phone numbers, opening hours and address in `index.html` and `menu.js` in sync. The Maps link uses the printed address. Replace the destination with exact coordinates if available.
-- Replace `assets/menu-board.jpg` when the printed menu changes. The generated food images are illustrative. See `IMAGE-CREDITS.txt` for the source details and generation prompts.
-
-## Pickup workflow
-
-The cart stores dish identifiers, portions and quantities in the visitor's local browser. Notes stay in memory. WhatsApp opens a draft addressed to +91 96547 79392. The customer reviews and sends it, then the cart confirms availability, total and pickup time. Cold drinks at MRP are excluded from the numerical subtotal. The site does not collect payments or maintain a server-side order queue.
-
-## Checks
-
-Check for JavaScript syntax errors with `node --check menu.js` and `node --check app.js`. To confirm checkout after a price change, add two full Veg Steam Momos, one Chicken Tangadi and one Cold Drinks. At the original prices, the WhatsApp draft should show ₹380 plus MRP.
+- Edit the menu rows in `menu.js`. Each row contains the name, starting price in rupees, full price or serving label, and description. Use `false` as the final field for non-vegetarian dishes. Use `null` for an MRP item.
+- Check the Veg Steam Momos price on the home page after price changes. Update the contact links, opening hours and Maps destination in `index.html` if they change.
+- Main styles live in `styles.css` and `responsive.css`. Menu and feedback styles live in `menu.css`. The routes, ratings and filters are in `app.js`.
+- Run `python -m http.server 8080 --bind 127.0.0.1` in this directory and open http://127.0.0.1:8080/ for a local preview. There is no build step.
+- GitHub Pages serves the root of the main branch. Push updates to main and check the Pages deployment for completion.
 
 ## Assets
 
-Anton, DM Sans, Kalam and Knewave are distributed with their respective open font licenses in `assets/`. The original printed menu was supplied by the business.
+The food images on the home and about pages are illustrative. See `IMAGE-CREDITS.txt` for their generation prompts. Anton, DM Sans, Kalam, Knewave and Lora are bundled with their open font licenses in `assets/`.
