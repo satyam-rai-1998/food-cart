@@ -33,7 +33,7 @@ header.scrolled{box-shadow:0 3px 18px #47100429}
 .brand span{text-shadow:1.5px 2.5px 0 #70110d}
 .brand .icon{color:var(--yellow);width:1.85em;height:1.52em;transform:rotate(-5deg)}
 .brand em,.visit h2 em{color:var(--yellow);font-style:normal}
-nav,.header-actions,.order-link,.actions,.btn,.location,.tools,.menu-head,.search,.vegswitch{display:flex;align-items:center}
+nav,.header-actions,.order-link,.actions,.btn,.tools,.menu-head,.search,.vegswitch{display:flex;align-items:center}
 nav{gap:clamp(24px,3.2vw,54px);font-weight:700}
 .topbar nav{position:absolute;left:51%;transform:translateX(-50%)}
 nav a{position:relative;white-space:nowrap;padding:9px 0;transition:color .2s}
@@ -48,12 +48,8 @@ nav a:hover,nav a[aria-current]{color:var(--yellow)}
 .dots{background:radial-gradient(#62070066 22%,transparent 26%) 0 0/8px 8px;mask-image:radial-gradient(ellipse 19% 54% at 100% 75%,#000,transparent),radial-gradient(ellipse 20% 50% at -4% 90%,#0009,transparent)}
 .stage{position:relative;display:grid;grid-template-columns:49% 51%;align-items:center;padding:clamp(22px,2.7vw,42px) 0 clamp(52px,4.7vw,78px)}
 .intro{position:relative;z-index:2;padding-block:18px 22px}
-.location,.eyebrow{font-size:.94rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
-.location{width:fit-content;gap:8px;letter-spacing:.14em}
-.location .icon{color:var(--yellow);width:21px;height:21px;stroke-width:2.5}
-.hours{display:inline-flex;gap:15px;align-items:center;letter-spacing:.08em;white-space:nowrap}
-.hours:before{content:"";width:5px;height:5px;background:var(--yellow);border-radius:50%;margin-left:6px}
-.slogan{position:relative;width:max-content;margin:26px 0 41px -1px;font:400 clamp(5rem,8.12vw,7.55rem)/1.04 Anton,Impact,sans-serif;letter-spacing:-.012em;transform:rotate(-2.7deg) skewX(-5deg);transform-origin:45% center;text-shadow:0 .045em 0 #82140d}
+.eyebrow{font-size:.94rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.slogan{position:relative;width:max-content;margin:0 0 41px -1px;font:400 clamp(5rem,8.12vw,7.55rem)/1.04 Anton,Impact,sans-serif;letter-spacing:-.012em;transform:rotate(-2.7deg) skewX(-5deg);transform-origin:45% center;text-shadow:0 .045em 0 #82140d}
 .slogan span{display:block;white-space:nowrap}
 .slogan span+span{color:var(--yellow)}
 .swoop{position:absolute;width:99%;height:.25em;bottom:-.26em;left:0;color:var(--yellow);transform:rotate(.3deg)}

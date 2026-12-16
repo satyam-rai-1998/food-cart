@@ -3,13 +3,12 @@
  :root{--bar:80px}
  .wrap{width:89%}
  .intro p{font-size:1.06rem}
- .slogan{font-size:8.4vw;margin-top:21px;margin-bottom:34px}
+ .slogan{font-size:8.4vw;margin-bottom:34px}
  .intro{padding-block:22px}
  .showcase{height:auto}
  .actions{margin-top:25px;gap:12px}
  .btn{padding:15px 23px}
  .menu{padding-top:32px}
- .location{font-size:.85rem}
  .food-note{top:5%;font-size:2.1vw}
  .footer-inner{gap:18px}
  .visit-body{gap:4%}
@@ -48,11 +47,7 @@
  .rays{background:repeating-conic-gradient(from 15deg at 56% 73%,transparent 0 10deg,#ff9c6421 10.3deg 17deg);mask-image:radial-gradient(ellipse 72% 33% at 56% 74%,#000,transparent)}
  .stage{display:flex;flex-direction:column;padding:31px 0 48px}
  .intro{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0}
- .location{font-size:clamp(.75rem,3.2vw,.85rem);gap:5px;letter-spacing:.1em}
- .hours{gap:9px;letter-spacing:.04em}
- .hours:before{margin-left:3px}
- .location .icon{height:18px;width:18px}
- .slogan{font-size:clamp(3.6rem,15.5vw,5.7rem);margin:18px auto 28px}
+ .slogan{font-size:clamp(3.6rem,15.5vw,5.7rem);margin:4px auto 28px}
  .intro p{max-width:27em;line-height:1.45;font-size:1.03rem;text-wrap:balance}
  .actions{margin-top:20px;gap:12px;justify-content:center}
  .showcase{margin-top:27px;width:min(91%,400px)}
