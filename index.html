@@ -7,7 +7,7 @@
   <meta name="description" content="Explore the Wok &amp; Wings food cart menu in Ghevra Mor, Delhi. Call or WhatsApp for momos, noodles and tandoori dishes from 6 PM to 11 PM.">
   <title>Wok &amp; Wings | Street Food in Ghevra Mor, Delhi</title>
   <link rel="icon" href="assets/mark.svg">
-  <link rel="preload" as="image" href="assets/steamer.webp">
+  <link rel="preload" as="image" href="assets/paneer-tikka.webp">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="responsive.css">
   <link rel="stylesheet" href="menu.css">
@@ -77,13 +77,51 @@
             <a class="btn outline" href="tel:+919654779392"><svg class="icon"><use href="#i-phone"/></svg>Call Now</a>
           </div>
         </div>
-        <div class="showcase">
-          <div class="food-note" aria-hidden="true">Veg Steam<br>Momos
-            <svg viewBox="0 0 154 56"><path d="M3 12C42 66 103 10 146 35m-18-22q10 16 21 23-15 1-27 11"/></svg>
-          </div>
-          <svg class="flare" aria-hidden="true"><use href="#i-flare"/></svg>
-          <img class="hero-dish" src="assets/steamer.webp" alt="Bamboo steamer full of veg momos with red chilli chutney" fetchpriority="high" width="1254" height="1254">
-          <a class="seal" href="#menu" aria-label="See the menu, Veg Steam Momos from ₹70"><span>From</span><strong>₹70</strong></a>
+        <div class="showcase" aria-label="Featured dishes" role="group" aria-live="off">
+          <figure class="special tikka" data-dish="Paneer Tikka" aria-hidden="false">
+            <figcaption class="food-note">Paneer<br>Tikka
+              <svg viewBox="0 0 150 72" aria-hidden="true"><path pathLength="1" d="M4 7C19 62 111 2 140 60m-2-29q-2 20 5 31-18-1-31-8"/></svg>
+            </figcaption>
+            <svg class="kitchen-art oven" viewBox="0 0 130 143" aria-hidden="true">
+              <g class="skewers"><path d="M55 61 28 12m39 46 6-51m1 54 31-43"/>
+                <path d="M28 12C18 13 18 2 24 3q7 0 4 9M73 7c-6-4 2-10 6-5s-1 8-6 5m32 11c-2-9 7-12 9-5q1 8-9 5"/>
+                <path d="m28 29 13-7 6 12-13 6zm10 17 12-6 6 11-13 6zm30-28 12 2-3 12-12-1zm-2 19 11 1-2 13-12-1zm26-12 13 7-8 11-12-7zm-9 17 11 6-8 12-10-6z" fill="#c82112"/>
+              </g>
+              <path d="M34 53Q12 57 25 65C6 89 13 112 31 129q30 11 67 0c17-16 24-40 7-64 16-8 2-13-10-14M25 65q33 8 80 0M21 76q43 9 89-1M30 127q29 7 68 0"/>
+              <path d="M38 127v-16a26 26 0 0 1 52 0v17M26 86q-4 11 1 23"/>
+              <path class="fire" fill="currentColor" stroke="none" d="M62 122c-14-4-16-16-9-24q-1 8 6 9c-6-9 8-14 6-23 14 13 1 19 8 23q5-3 4-10c10 16-2 24-10 25 7-6-1-11-1-15-3 7-10 7-4 15Z"/>
+              <path class="heat-dash" d="m11 51-8-3m12-5-7-8m109 10 8-6m-6 14 8 1"/>
+            </svg>
+            <img class="hero-dish" src="assets/paneer-tikka.webp" alt="Tandoori paneer tikka with charred peppers, onion and mint chutney" fetchpriority="high" width="1254" height="1254">
+          </figure>
+          <figure class="special noodles" data-dish="Veg Noodles" aria-hidden="true">
+            <figcaption class="food-note">Veg<br>Noodles
+              <svg viewBox="0 0 154 56" aria-hidden="true"><path pathLength="1" d="M3 12C42 66 103 10 146 35m-18-22q10 16 21 23-15 1-27 11"/></svg>
+            </figcaption>
+            <svg class="kitchen-art wok" viewBox="0 0 154 130" aria-hidden="true">
+              <path d="M9 63q29 11 93 5c-9 48-82 54-93-5Zm0 0q10-9 27-6m44 3 22 8m-6 8 43-33q11-6 11 3 0 5-6 8L90 85M25 78q12 13 28 14"/>
+              <g class="toss">
+                <path d="M20 55c-4-24 42-6 34-28-8-20-33 13 2 12 21-1 24-18 9-22m-32 38c8-14 39 3 43-23M43 58c5-6 23-2 34-14"/>
+                <path d="M88 35q-9-10 8-17-1 16-8 17ZM21 30Q10 30 9 17q16 2 12 13Zm60 18 7-5 6 7-8 5Z"/>
+                <circle cx="35" cy="13" r="3"/><circle cx="106" cy="40" r="3"/>
+              </g>
+              <path class="fire" fill="currentColor" stroke="none" d="M21 105c17 2 15 16 32 18-15-9 0-11-6-18 15 7 11 15 19 14-5-6 9-10 6-19 14 4 2 16 17 6 3-2 6-6 8-10 1 20-24 32-43 31-15-1-31-9-33-22Z"/>
+              <path class="heat-dash" d="m112 20 6-8m1 17 11-4M6 44l-4-5"/>
+            </svg>
+            <img class="hero-dish" src="assets/veg-noodles.webp" alt="Wok-tossed vegetable noodles lifted with chopsticks" fetchpriority="low" width="1254" height="1254">
+          </figure>
+          <figure class="special momos" data-dish="Veg Steam Momos" aria-hidden="true">
+            <figcaption class="food-note">Veg Steam<br>Momos
+              <svg viewBox="0 0 154 56" aria-hidden="true"><path pathLength="1" d="M3 12C42 66 103 10 146 35m-18-22q10 16 21 23-15 1-27 11"/></svg>
+            </figcaption>
+            <svg class="kitchen-art dumpling" viewBox="0 0 110 106" aria-hidden="true">
+              <g class="steam"><path pathLength="1" d="M36 33C23 20 47 18 35 7"/><path pathLength="1" d="M56 29C42 14 65 14 56 2"/><path pathLength="1" d="M75 35C64 21 87 23 75 9"/></g>
+              <path d="M52 41q-4-8-11-2l-7 7C-3 66 12 93 50 95c47 2 65-25 30-47l-12-9q-6-6-16 2Zm-9 4C31 58 24 64 29 77m21-32q-8 11-5 26m13-25q7 17 4 27m1-30q17 16 17 31M32 84q13 6 26 4"/>
+              <path class="heat-dash" d="m89 41 8-9m-1 16 11-5M18 39l-8-9m2 15-9-2"/>
+            </svg>
+            <img class="hero-dish" src="assets/steamer.webp" alt="Bamboo steamer full of veg momos with red chilli chutney" fetchpriority="low" width="1254" height="1254">
+          </figure>
+          <a class="seal" href="#menu" aria-label="See the menu, Paneer Tikka from ₹180"><span>From</span><strong>₹180</strong></a>
         </div>
       </div>
       <div class="tear"></div>

@@ -11,8 +11,8 @@ Orders are handled by phone or WhatsApp at +91 96547 79392. The business confirm
 ## Updating the website
 
 - Edit the menu rows in `menu.js`. Each row contains the name, starting price in rupees, full price or serving label, and description. Use `false` as the final field for non-vegetarian dishes. Use `null` for an MRP item.
-- Check the Veg Steam Momos price on the home page after price changes. Update the contact links, opening hours and Maps destination in `index.html` if they change.
-- Main styles live in `styles.css` and `responsive.css`. Menu and feedback styles live in `menu.css`. The routes, ratings and filters are in `app.js`.
+- Featured prices come from the menu. Keep the featured dish names in the HTML in sync with menu names, and update the initial Paneer Tikka badge for visitors without JavaScript. Update the contact links, opening hours and Maps destination in `index.html` if they change.
+- Main styles live in `styles.css` and `responsive.css`. Menu and feedback styles live in `menu.css`. The automatic homepage slideshow, routes, ratings and filters are in `app.js`.
 - Run `python -m http.server 8080 --bind 127.0.0.1` in this directory and open http://127.0.0.1:8080/ for a local preview. There is no build step.
 - GitHub Pages serves the root of the main branch. Push updates to main and check the Pages deployment for completion.
 

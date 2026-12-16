@@ -149,3 +149,66 @@ feedback.addEventListener('formdata',event=>event.formData.delete('rating'));
 showRating();
 renderMenu();
 route();
+
+// Keep the photo, handwritten caption and starting price together.
+function startSpecials() {
+  const showcase = $('.showcase');
+  const frames = $$('.special', showcase);
+  const price = $('.seal', showcase);
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0;
+  let visible = false;
+  let timer;
+
+  function show(next) {
+    const frame = frames[next];
+    const dish = dishes.find(item => item.name === frame.dataset.dish);
+    if (!dish) return;
+    const amount = '₹' + dish.portions[0][1];
+    frames[index].setAttribute('aria-hidden', 'true');
+    frame.setAttribute('aria-hidden', 'false');
+    $('strong', price).textContent = amount;
+    price.setAttribute('aria-label', 'See the menu, ' + dish.name + ' from ' + amount);
+    index = next;
+  }
+  function advance() {
+    for (let step = 1; step < frames.length; step++) {
+      const next = (index + step) % frames.length;
+      const image = $('img', frames[next]);
+      if (image.complete && image.naturalWidth > 0) {
+        show(next);
+        break;
+      }
+    }
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!document.hidden && visible && !motion.matches) {
+      timer = setTimeout(advance, 4800);
+    }
+  }
+  price.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const dish = dishes.find(item => item.name === frames[index].dataset.dish);
+    if (dish) {
+      category = dish.category;
+      searchBox.value = '';
+      renderMenu();
+    }
+  });
+  show(0);
+  if ('IntersectionObserver' in window) {
+    const watch = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    });
+    watch.observe(showcase);
+  } else {
+    visible = true;
+    schedule();
+  }
+  document.addEventListener('visibilitychange', schedule);
+  motion.addEventListener('change', schedule);
+}
+startSpecials();
